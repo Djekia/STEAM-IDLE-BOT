@@ -22,7 +22,7 @@ let state = {
   status: "offline",        // offline | logging_in | online | error | guard_required
   steamId: null,
   username: null,
-  persona: "Online",
+  persona: "Invisible",
   games: [],                // [{ appId: 730, name: "CS2" }, ...]
   error: null,
   guardType: null,           // "email" | "2fa" | null
@@ -125,7 +125,7 @@ app.post("/api/login", (req, res) => {
     state.error = null;
     state.games = [...savedGames];
 
-    client.setPersona(SteamUser.EPersonaState.Online);
+    client.setPersona(SteamUser.EPersonaState.Invisible);
     const ids = savedGames.map((g) => g.appId);
     client.gamesPlayed(ids);
 
@@ -193,32 +193,12 @@ app.post("/api/logout", (req, res) => {
     status: "offline",
     steamId: null,
     username: null,
-    persona: "Online",
+    persona: "Invisible",
     games: [],
     error: null,
     guardType: null,
   };
   res.json({ success: true });
-});
-
-// Persona değiştir
-app.post("/api/persona", (req, res) => {
-  const { persona } = req.body;
-  const map = {
-    Online: SteamUser.EPersonaState.Online,
-    Away: SteamUser.EPersonaState.Away,
-    Busy: SteamUser.EPersonaState.Busy,
-    Invisible: SteamUser.EPersonaState.Invisible,
-  };
-
-  if (!map[persona]) return res.status(400).json({ error: "Geçersiz persona" });
-
-  if (client && state.status === "online") {
-    client.setPersona(map[persona]);
-    state.persona = persona;
-  }
-
-  res.json({ success: true, persona });
 });
 
 // ── Sunucu başlat ──────────────────────────────────────────────────
