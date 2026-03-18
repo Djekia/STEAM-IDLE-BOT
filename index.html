@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steam Idle Bot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0a0e14;
+      --bg-card: #111820;
+      --bg-card-hover: #171f2a;
+      --bg-input: #0d1219;
+      --border: #1e2a3a;
+      --border-glow: #2a6bcc;
+      --accent: #4fc3f7;
+      --accent-dim: #1a3a5c;
+      --accent-bright: #81d4fa;
+      --green: #66bb6a;
+      --green-dim: #1b3a1e;
+      --red: #ef5350;
+      --red-dim: #3a1b1b;
+      --orange: #ffa726;
+      --orange-dim: #3a2e1b;
+      --text: #e0e6ed;
+      --text-dim: #6b7d93;
+      --text-muted: #3d4f63;
+      --steam-blue: #1b2838;
+      --steam-dark: #171a21;
+      --gradient-1: linear-gradient(135deg, #4fc3f7 0%, #2a6bcc 100%);
+      --gradient-2: linear-gradient(135deg, #66bb6a 0%, #2e7d32 100%);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Animated BG ── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(79, 195, 247, 0.03) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 80%, rgba(42, 107, 204, 0.03) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Scanline overlay ── */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.03) 2px,
+        rgba(0, 0, 0, 0.03) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+      position: relative;
+    }
+
+    .header::after {
+      content: '';
+      display: block;
+      width: 120px;
+      height: 2px;
+      background: var(--gradient-1);
+      margin: 16px auto 0;
+      border-radius: 2px;
+      box-shadow: 0 0 12px rgba(79, 195, 247, 0.3);
+    }
+
+    .logo {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 14px;
+      color: var(--accent);
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      opacity: 0.7;
+    }
+
+    h1 {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Status Bar ── */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 24px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-dot.offline { background: var(--text-muted); }
+    .status-dot.online { background: var(--green); box-shadow: 0 0 8px rgba(102, 187, 106, 0.5); animation: pulse 2s infinite; }
+    .status-dot.logging_in { background: var(--orange); animation: pulse 1s infinite; }
+    .status-dot.error { background: var(--red); box-shadow: 0 0 8px rgba(239, 83, 80, 0.5); }
+    .status-dot.guard_required { background: var(--orange); animation: pulse 0.8s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .status-text { flex: 1; color: var(--text-dim); }
+    .status-text strong { color: var(--text); }
+    .steam-id { color: var(--accent); }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 20px;
+      transition: border-color 0.3s;
+    }
+
+    .card:hover {
+      border-color: var(--accent-dim);
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: '';
+      width: 3px;
+      height: 16px;
+      background: var(--gradient-1);
+      border-radius: 2px;
+    }
+
+    /* ── Login Form ── */
+    .form-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .input-group {
+      flex: 1;
+      position: relative;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(79, 195, 247, 0.1);
+    }
+
+    input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--gradient-1);
+      color: #fff;
+    }
+    .btn-primary:hover { box-shadow: 0 4px 20px rgba(79, 195, 247, 0.3); }
+
+    .btn-success {
+      background: var(--gradient-2);
+      color: #fff;
+    }
+    .btn-success:hover { box-shadow: 0 4px 20px rgba(102, 187, 106, 0.3); }
+
+    .btn-danger {
+      background: linear-gradient(135deg, var(--red) 0%, #c62828 100%);
+      color: #fff;
+    }
+    .btn-danger:hover { box-shadow: 0 4px 20px rgba(239, 83, 80, 0.3); }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+    .btn-ghost:hover { border-color: var(--red); color: var(--red); }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* ── Game List ── */
+    .game-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .game-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .game-item:hover {
+      border-color: var(--accent-dim);
+      background: var(--bg-card-hover);
+    }
+
+    .game-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      background: var(--steam-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .game-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .game-info { flex: 1; }
+    .game-name { font-weight: 600; font-size: 15px; }
+    .game-appid { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--text-dim); }
+
+    .game-status {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .game-status.active {
+      background: var(--green-dim);
+      color: var(--green);
+    }
+
+    .game-status.idle {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    /* ── Add Game Section ── */
+    .add-game-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      align-items: flex-end;
+    }
+
+    .add-game-row .input-group { flex: 1; }
+
+    /* ── Persona Select ── */
+    .persona-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .persona-btn {
+      padding: 8px 16px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-dim);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .persona-btn:hover { border-color: var(--accent-dim); color: var(--text); }
+    .persona-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    /* ── Guard Modal ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--accent-dim);
+      border-radius: 12px;
+      padding: 32px;
+      width: 400px;
+      max-width: 90vw;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: var(--text-dim);
+      margin-bottom: 20px;
+    }
+
+    /* ── Toast ── */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      animation: slideIn 0.3s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .toast.success { background: var(--green-dim); color: var(--green); border: 1px solid rgba(102, 187, 106, 0.2); }
+    .toast.error { background: var(--red-dim); color: var(--red); border: 1px solid rgba(239, 83, 80, 0.2); }
+    .toast.info { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(79, 195, 247, 0.2); }
+
+    @keyframes slideIn {
+      from { transform: translateX(100px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 32px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* ── Grid layout ── */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 700px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .form-row { flex-direction: column; }
+    }
+
+    /* ── Link parser ── */
+    .link-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-style: italic;
+    }
+
+    /* ── Glow animation for online ── */
+    .card.glow {
+      border-color: rgba(79, 195, 247, 0.2);
+      box-shadow: 0 0 20px rgba(79, 195, 247, 0.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">/// Steam Idle</div>
+      <h1>IDLE BOT PANEL</h1>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar" id="statusBar">
+      <div class="status-dot offline" id="statusDot"></div>
+      <div class="status-text" id="statusText">Bağlantı yok — Giriş yapın</div>
+    </div>
+
+    <!-- Login Card -->
+    <div class="card" id="loginCard">
+      <div class="card-title">Hesap Girişi</div>
+      <div class="form-row">
+        <div class="input-group">
+          <label>Kullanıcı Adı</label>
+          <input type="text" id="username" placeholder="steam_username" autocomplete="off" />
+        </div>
+        <div class="input-group">
+          <label>Şifre</label>
+          <input type="password" id="password" placeholder="••••••••" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="loginBtn" onclick="doLogin()">Giriş Yap</button>
+        <button class="btn btn-danger" id="logoutBtn" onclick="doLogout()" style="display:none;">Çıkış Yap</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Games Card -->
+      <div class="card">
+        <div class="card-title">Oyun Listesi</div>
+        <div class="game-list" id="gameList">
+          <div class="empty-state">Yükleniyor...</div>
+        </div>
+        <div class="add-game-row">
+          <div class="input-group" style="flex:2">
+            <label>Oyun Ekle</label>
+            <input type="text" id="gameInput" placeholder="App ID veya Steam linki yapıştır" />
+            <div class="link-hint">Örn: 730, https://store.steampowered.com/app/730/...</div>
+          </div>
+          <div class="input-group" style="flex:2">
+            <label>İsim (opsiyonel)</label>
+            <input type="text" id="gameName" placeholder="Counter-Strike 2" />
+          </div>
+          <button class="btn btn-success btn-sm" onclick="addGame()">+ Ekle</button>
+        </div>
+      </div>
+
+      <!-- Settings Card -->
+      <div class="card">
+        <div class="card-title">Ayarlar</div>
+
+        <div style="margin-bottom: 20px;">
+          <label style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; display: block;">Görünürlük Durumu</label>
+          <div class="persona-row" id="personaRow">
+            <button class="persona-btn active" data-persona="Online">🟢 Online</button>
+            <button class="persona-btn" data-persona="Away">🟡 Uzakta</button>
+            <button class="persona-btn" data-persona="Busy">🔴 Meşgul</button>
+            <button class="persona-btn" data-persona="Invisible">👻 Görünmez</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <label style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; display: block;">Bağlantı Bilgisi</label>
+          <div style="font-family: 'Share Tech Mono', monospace; font-size: 13px; color: var(--text-dim); padding: 12px; background: var(--bg-input); border-radius: 6px; border: 1px solid var(--border);">
+            <div>Steam ID: <span id="infoSteamId" style="color: var(--accent);">—</span></div>
+            <div style="margin-top: 4px;">Durum: <span id="infoStatus">Offline</span></div>
+            <div style="margin-top: 4px;">Aktif Oyun: <span id="infoGames">0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Steam Guard Modal -->
+  <div class="modal-overlay" id="guardModal">
+    <div class="modal">
+      <h3>🛡️ Steam Guard</h3>
+      <p id="guardText">Lütfen Steam Guard kodunuzu girin.</p>
+      <div class="input-group" style="margin-bottom: 16px;">
+        <input type="text" id="guardCode" placeholder="XXXXX" maxlength="8" style="text-align: center; font-size: 24px; letter-spacing: 8px;" />
+      </div>
+      <button class="btn btn-primary" onclick="submitGuard()" style="width: 100%;">Onayla</button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toasts"></div>
+
+  <script>
+    // ── State ──
+    let currentStatus = 'offline';
+
+    // ── Toast system ──
+    function toast(msg, type = 'info') {
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      document.getElementById('toasts').appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    // ── Parse Steam link or App ID ──
+    function parseAppId(input) {
+      input = input.trim();
+      // Direct number
+      if (/^\d+$/.test(input)) return parseInt(input, 10);
+      // Steam store URL
+      const match = input.match(/store\.steampowered\.com\/app\/(\d+)/);
+      if (match) return parseInt(match[1], 10);
+      // steam://run/ link
+      const match2 = input.match(/steam:\/\/run\/(\d+)/);
+      if (match2) return parseInt(match2[1], 10);
+      return null;
+    }
+
+    // ── API helpers ──
+    async function api(method, path, body) {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(path, opts);
+      return res.json();
+    }
+
+    // ── Login ──
+    async function doLogin() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      if (!username || !password) return toast('Kullanıcı adı ve şifre gerekli', 'error');
+
+      document.getElementById('loginBtn').disabled = true;
+      document.getElementById('loginBtn').textContent = 'Bağlanıyor...';
+
+      const data = await api('POST', '/api/login', { username, password });
+      if (data.success) {
+        toast('Giriş yapılıyor...', 'info');
+      } else {
+        toast(data.error || 'Giriş hatası', 'error');
+        document.getElementById('loginBtn').disabled = false;
+        document.getElementById('loginBtn').textContent = 'Giriş Yap';
+      }
+    }
+
+    // ── Logout ──
+    async function doLogout() {
+      await api('POST', '/api/logout');
+      toast('Çıkış yapıldı', 'info');
+    }
+
+    // ── Steam Guard ──
+    async function submitGuard() {
+      const code = document.getElementById('guardCode').value.trim();
+      if (!code) return;
+      await api('POST', '/api/guard', { code });
+      document.getElementById('guardModal').classList.remove('show');
+      document.getElementById('guardCode').value = '';
+      toast('Kod gönderildi', 'info');
+    }
+
+    // Enter key for guard
+    document.getElementById('guardCode').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitGuard();
+    });
+
+    // Enter key for login
+    document.getElementById('password').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') doLogin();
+    });
+
+    // ── Add Game ──
+    async function addGame() {
+      const raw = document.getElementById('gameInput').value;
+      const name = document.getElementById('gameName').value.trim();
+      const appId = parseAppId(raw);
+
+      if (!appId) return toast('Geçersiz App ID veya link', 'error');
+
+      const data = await api('POST', '/api/games', { appId, name: name || `App ${appId}` });
+      if (data.success) {
+        toast(`Oyun eklendi: ${appId}`, 'success');
+        document.getElementById('gameInput').value = '';
+        document.getElementById('gameName').value = '';
+        renderGames(data.games);
+      } else {
+        toast(data.error, 'error');
+      }
+    }
+
+    // ── Remove Game ──
+    async function removeGame(appId) {
+      const data = await api('DELETE', `/api/games/${appId}`);
+      if (data.success) {
+        toast('Oyun kaldırıldı', 'info');
+        renderGames(data.games);
+      }
+    }
+
+    // ── Persona ──
+    document.getElementById('personaRow').addEventListener('click', async (e) => {
+      const btn = e.target.closest('.persona-btn');
+      if (!btn) return;
+      const persona = btn.dataset.persona;
+      await api('POST', '/api/persona', { persona });
+      document.querySelectorAll('.persona-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      toast(`Durum: ${persona}`, 'info');
+    });
+
+    // ── Render Games ──
+    function renderGames(games) {
+      const el = document.getElementById('gameList');
+      if (!games.length) {
+        el.innerHTML = '<div class="empty-state">Henüz oyun eklenmemiş</div>';
+        return;
+      }
+
+      el.innerHTML = games.map(g => `
+        <div class="game-item">
+          <div class="game-icon">
+            <img src="https://cdn.cloudflare.steamstatic.com/steam/apps/${g.appId}/capsule_184x69.jpg"
+                 onerror="this.parentElement.textContent='${g.appId}'" />
+          </div>
+          <div class="game-info">
+            <div class="game-name">${escHtml(g.name)}</div>
+            <div class="game-appid">AppID: ${g.appId}</div>
+          </div>
+          ${currentStatus === 'online' ? '<span class="game-status active">AKTİF</span>' : ''}
+          <button class="btn btn-ghost btn-sm" onclick="removeGame(${g.appId})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function escHtml(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    // ── Poll status ──
+    async function pollStatus() {
+      try {
+        const data = await api('GET', '/api/status');
+        currentStatus = data.status;
+
+        // Status dot
+        const dot = document.getElementById('statusDot');
+        dot.className = `status-dot ${data.status}`;
+
+        // Status text
+        const txt = document.getElementById('statusText');
+        const labels = {
+          offline: 'Bağlantı yok',
+          logging_in: 'Giriş yapılıyor...',
+          online: `<strong>${data.username}</strong> olarak bağlı`,
+          error: `Hata: ${data.error || 'Bilinmeyen'}`,
+          guard_required: 'Steam Guard kodu bekleniyor...',
+        };
+        txt.innerHTML = labels[data.status] || data.status;
+        if (data.steamId) txt.innerHTML += ` — <span class="steam-id">${data.steamId}</span>`;
+
+        // Login/Logout buttons
+        const isLoggedIn = data.status === 'online';
+        document.getElementById('loginBtn').style.display = isLoggedIn ? 'none' : '';
+        document.getElementById('logoutBtn').style.display = isLoggedIn ? '' : 'none';
+        document.getElementById('loginBtn').disabled = data.status === 'logging_in';
+        document.getElementById('loginBtn').textContent = data.status === 'logging_in' ? 'Bağlanıyor...' : 'Giriş Yap';
+
+        // Info panel
+        document.getElementById('infoSteamId').textContent = data.steamId || '—';
+        document.getElementById('infoStatus').textContent = data.status;
+        document.getElementById('infoGames').textContent = data.games?.length || 0;
+
+        // Guard modal
+        if (data.status === 'guard_required') {
+          document.getElementById('guardModal').classList.add('show');
+          const src = data.guardType === 'email' ? `e-posta (${data.guardDomain})` : 'mobil authenticator (2FA)';
+          document.getElementById('guardText').textContent = `Kaynak: ${src} — Kodunuzu girin:`;
+        }
+
+      } catch (e) {
+        // server down
+      }
+    }
+
+    // ── Init ──
+    async function init() {
+      const gamesData = await api('GET', '/api/games');
+      renderGames(gamesData);
+
+      // Enter key on game input
+      document.getElementById('gameInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') addGame();
+      });
+
+      // Poll
+      pollStatus();
+      setInterval(pollStatus, 2000);
+    }
+
+    init();
+  </script>
+</body>
+</html>
