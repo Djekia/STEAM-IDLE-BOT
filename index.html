@@ -548,16 +548,6 @@
         <div class="card-title">Ayarlar</div>
 
         <div style="margin-bottom: 20px;">
-          <label style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; display: block;">Görünürlük Durumu</label>
-          <div class="persona-row" id="personaRow">
-            <button class="persona-btn active" data-persona="Online">🟢 Online</button>
-            <button class="persona-btn" data-persona="Away">🟡 Uzakta</button>
-            <button class="persona-btn" data-persona="Busy">🔴 Meşgul</button>
-            <button class="persona-btn" data-persona="Invisible">👻 Görünmez</button>
-          </div>
-        </div>
-
-        <div style="margin-bottom: 20px;">
           <label style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; display: block;">Bağlantı Bilgisi</label>
           <div style="font-family: 'Share Tech Mono', monospace; font-size: 13px; color: var(--text-dim); padding: 12px; background: var(--bg-input); border-radius: 6px; border: 1px solid var(--border);">
             <div>Steam ID: <span id="infoSteamId" style="color: var(--accent);">—</span></div>
@@ -691,17 +681,6 @@
         renderGames(data.games);
       }
     }
-
-    // ── Persona ──
-    document.getElementById('personaRow').addEventListener('click', async (e) => {
-      const btn = e.target.closest('.persona-btn');
-      if (!btn) return;
-      const persona = btn.dataset.persona;
-      await api('POST', '/api/persona', { persona });
-      document.querySelectorAll('.persona-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      toast(`Durum: ${persona}`, 'info');
-    });
 
     // ── Render Games ──
     function renderGames(games) {
