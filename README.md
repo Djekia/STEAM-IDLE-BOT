@@ -1,67 +1,67 @@
 # Steam Idle Bot — Web UI
 ### by brkN
 
-Tarayıcıdan kontrol edilen Steam saat kasma botu.
-Oyun ekle/çıkar, durumunu değiştir, Steam Guard desteği.
+A browser-controlled Steam idle bot.
+Add or remove games, change their status, and use Steam Guard support when required.
 
 ---
 
-## Gereksinimler
+## Requirements
 
-1. **Node.js** (v16 veya üzeri)
-   - İndir: https://nodejs.org
-   - Kurulumda "Add to PATH" seçeneğini işaretle
-   - Kontrol etmek için terminalde: `node --version`
+1. **Node.js** (v16 or newer)
+   - Download: https://nodejs.org
+   - During installation, enable the "Add to PATH" option
+   - To verify the installation, run this in a terminal: `node --version`
 
-2. **İnternet bağlantısı** (Steam sunucularına bağlanmak için)
+2. **Internet connection** (required to connect to Steam servers)
 
-3. **Steam hesabı** (kullanıcı adı + şifre)
-   - Steam Guard aktifse kod sorulacak (e-posta veya mobil 2FA)
+3. **Steam account** (username + password)
+   - If Steam Guard is enabled, you will be asked for a code (email or mobile 2FA)
 
-Bu kadar. Başka bir şey gerekmiyor.
+That's it. Nothing else is required.
 
 ---
 
-## Kurulum (Tek Seferlik)
+## Installation (One Time Only)
 
-Klasörü bir yere çıkar, sonra terminalde şu komutu çalıştır:
+Extract the folder somewhere, then run this command in a terminal:
 
 ```
 npm install
 ```
 
-Bu komut `node_modules` klasörünü oluşturur ve gerekli kütüphaneleri indirir.
-`baslat.bat` kullanırsan bu adım otomatik yapılır.
+This command creates the `node_modules` folder and downloads the required libraries.
+If you use `baslat.bat`, this step is handled automatically.
 
 ---
 
-## Çalıştırma
+## Running
 
-### Yöntem 1 — baslat.bat (Windows, en kolay)
+### Method 1 — baslat.bat (Windows, easiest)
 
-`baslat.bat` dosyasına çift tıkla. Tarayıcıda şu adresi aç:
+Double-click the `baslat.bat` file. Open this address in your browser:
 
 ```
 http://localhost:3000
 ```
 
-### Yöntem 2 — Terminal / Komut Satırı
+### Method 2 — Terminal / Command Line
 
 ```
-cd klasor-yolu
+cd folder-path
 node server.js
 ```
 
-Sonra tarayıcıda `http://localhost:3000` adresine git.
+Then go to `http://localhost:3000` in your browser.
 
-### Yöntem 3 — Farklı Port
+### Method 3 — Custom Port
 
 ```
 set PORT=8080
 node server.js
 ```
 
-veya Linux/Mac:
+Or on Linux/Mac:
 
 ```
 PORT=8080 node server.js
@@ -69,21 +69,21 @@ PORT=8080 node server.js
 
 ---
 
-## Kullanım
+## Usage
 
-1. Tarayıcıda `http://localhost:3000` aç
-2. Steam kullanıcı adı ve şifrenle giriş yap
-3. Steam Guard kodu sorulursa popup'a gir
-4. Oyun eklemek için:
-   - App ID yaz (örn: `730`)
-   - Veya Steam Store linkini yapıştır (örn: `https://store.steampowered.com/app/730/Counter-Strike_2/`)
-5. Script açık kaldığı sürece saatler artmaya devam eder
+1. Open `http://localhost:3000` in your browser
+2. Log in with your Steam username and password
+3. If a Steam Guard code is requested, enter it in the popup
+4. To add a game:
+   - Enter an App ID (for example: `730`)
+   - Or paste a Steam Store link (for example: `https://store.steampowered.com/app/730/Counter-Strike_2/`)
+5. Playtime will continue to increase as long as the script remains running
 
 ---
 
-## Popüler Oyun App ID'leri
+## Popular Game App IDs
 
-| Oyun                  | App ID |
+| Game                  | App ID |
 |-----------------------|--------|
 | Counter-Strike 2      | 730    |
 | Rust                  | 252490 |
@@ -101,47 +101,47 @@ PORT=8080 node server.js
 | Apex Legends          | 1172470|
 | Dead by Daylight      | 381210 |
 
-App ID bulmak için: https://store.steampowered.com — oyun sayfasının URL'sindeki sayı App ID'dir.
+To find an App ID, open https://store.steampowered.com — the number in the game's page URL is the App ID.
 
 ---
 
-## Önemli Notlar
+## Important Notes
 
-- Script çalışırken Steam masaüstü istemcisini KAPAT. Aynı anda iki yerden giriş yapılamaz.
-- Aynı anda en fazla ~32 oyun idle'a alınabilir.
-- Bilgisayar açık ve script çalışır durumda olmalı. Kapatırsan saat kasmayı durdurur.
-- `autoRelogin: true` aktif — bağlantı koparsa otomatik tekrar bağlanır.
-- Şifreler hiçbir yere kaydedilmez, sadece RAM'de tutulur.
-
----
-
-## Komutlar Özeti
-
-| Komut                          | Ne Yapar                              |
-|--------------------------------|---------------------------------------|
-| `npm install`                  | Kütüphaneleri indirir (ilk sefer)     |
-| `node server.js`               | Sunucuyu başlatır                     |
-| `Ctrl+C`                       | Sunucuyu kapatır, Steam'den çıkış yapar |
-| `baslat.bat`                   | Otomatik kurulum + başlatma (Windows) |
+- Close the Steam desktop client while the script is running. You cannot stay logged in from two places at the same time.
+- A maximum of about 32 games can be idled at the same time.
+- Your computer must stay on and the script must keep running. If you close it, idling stops.
+- `autoRelogin: true` is enabled — if the connection drops, the bot reconnects automatically.
+- Passwords are never saved anywhere; they are only kept in RAM.
 
 ---
 
-## Sorun Giderme
+## Command Summary
 
-**"node tanınmıyor" hatası:**
-→ Node.js kurulu değil veya PATH'e eklenmemiş. nodejs.org'dan tekrar kur.
+| Command                        | What It Does                         |
+|--------------------------------|--------------------------------------|
+| `npm install`                  | Downloads libraries (first run only) |
+| `node server.js`               | Starts the server                    |
+| `Ctrl+C`                       | Stops the server and logs out of Steam |
+| `baslat.bat`                   | Automatic installation + startup (Windows) |
 
-**"npm install" hata veriyor:**
-→ İnternet bağlantını kontrol et. Proxy/VPN kapatmayı dene.
+---
 
-**"Şifre hatalı" hatası:**
-→ Şifreni kontrol et. Özel karakter varsa tırnak içinde dene.
+## Troubleshooting
 
-**Steam Guard kodu gelmiyor:**
-→ Spam klasörünü kontrol et. Mobil 2FA varsa authenticator uygulamasını aç.
+**"node is not recognized" error:**
+→ Node.js is not installed or was not added to PATH. Install it again from nodejs.org.
 
-**"RateLimitExceeded" hatası:**
-→ Çok fazla giriş denemesi yaptın. 30 dakika bekle.
+**`npm install` fails:**
+→ Check your internet connection. Try disabling your proxy/VPN.
 
-**Port 3000 meşgul:**
-→ `set PORT=8080` yapıp tekrar başlat, veya 3000 portunu kullanan programı kapat.
+**"Wrong password" error:**
+→ Check your password. If it contains special characters, try wrapping it in quotes.
+
+**Steam Guard code does not arrive:**
+→ Check your spam folder. If you use mobile 2FA, open the authenticator app.
+
+**"RateLimitExceeded" error:**
+→ You made too many login attempts. Wait 30 minutes.
+
+**Port 3000 is busy:**
+→ Run `set PORT=8080` and start again, or close the program using port 3000.
